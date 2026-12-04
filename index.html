@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rebeca Mendes | Massoterapia & Bem-Estar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ==================== TELA INICIAL (LOGIN DO SISTEMA) ==================== -->
+  <section id="authGate" class="auth-gate no-print">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img
+          src="assets/img/logo.jpg"
+          alt="Logo Oficial Rebeca Mendes Massoterapia"
+          class="auth-logo"
+        />
+        <h1>REBECA MENDES</h1>
+        <span>MASSOTERAPIA & BEM-ESTAR</span>
+      </div>
+
+      <form id="formSystemLogin" class="auth-form" novalidate>
+        <div class="form-group">
+          <label for="loginUsuario">Usuário</label>
+          <input
+            type="text"
+            id="loginUsuario"
+            placeholder="Digite seu usuário (ex.: admin)"
+            autocomplete="username"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="loginSenha">Senha</label>
+          <div class="password-field">
+            <input
+              type="password"
+              id="loginSenha"
+              placeholder="Digite sua senha (padrão: 1234)"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" id="btnToggleSenha" class="toggle-pass-btn" aria-label="Mostrar ou ocultar senha">
+              Mostrar
+            </button>
+          </div>
+        </div>
+
+        <div id="authErro" class="alert error hidden" role="alert">
+          Usuário ou senha inválidos. Tente novamente.
+        </div>
+
+        <button type="submit" class="btn-primary auth-submit-btn">
+          Entrar no Sistema
+        </button>
+      </form>
+
+      <div class="auth-divider">
+        <span>ou</span>
+      </div>
+
+      <button type="button" id="btnAcessoPacienteDireto" class="btn-outline auth-patient-btn">
+        Agendar Atendimento (Paciente)
+      </button>
+
+      <p class="auth-footer-note">
+        Acesso padrão Gestão: usuário <strong>admin</strong> • senha <strong>1234</strong>
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== APLICAÇÃO PRINCIPAL ==================== -->
+  <div id="appShell" class="hidden no-print">
+    <!-- Cabeçalho Principal -->
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <img 
+            src="assets/img/logo.jpg" 
+            alt="Logo Oficial Rebeca Mendes Massoterapia" 
+            class="brand-logo-img" 
+          />
+          <div class="brand-text">
+            <h1>REBECA MENDES</h1>
+            <span>MASSOTERAPIA</span>
+          </div>
+        </div>
+
+        <!-- Menu Suspenso de 3 Linhas -->
+        <div class="menu-wrapper" id="menuWrapper">
+          <button
+            id="btnMenuToggle"
+            class="hamburger-btn"
+            type="button"
+            aria-label="Abrir menu de navegação"
+            aria-expanded="false"
+          >
+            <span class="hamburger-lines" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </span>
+            <span id="menuCurrentLabel" class="menu-label">Menu</span>
+          </button>
+
+          <div id="dropdownMenu" class="dropdown-menu hidden" role="menu">
+            <button id="btnEnvPaciente" class="dropdown-item" type="button" role="menuitem">
+              <span>Área do Paciente</span>
+              <small>Agendar sessão</small>
+            </button>
+            <button id="btnEnvGestor" class="dropdown-item" type="button" role="menuitem">
+              <span>Área do Gestor</span>
+              <small>Painel administrativo</small>
+            </button>
+            <hr class="dropdown-divider" />
+            <button id="btnSairSistema" class="dropdown-item logout-item" type="button" role="menuitem">
+              <span>Sair do Sistema</span>
+              <small>Voltar à tela de login</small>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <!-- ==================== AMBIENTE 1: ÁREA DO PACIENTE ==================== -->
+      <section id="viewPaciente" class="view">
+        <div class="hero-banner">
+          <div>
+            <h2>Agendamento Paciente</h2>
+          </div>
+        </div>
+
+        <div class="grid-paciente">
+          <!-- Formulário de Cadastro e Agendamento -->
+          <form id="formAgendamento" class="card form-card" novalidate>
+            <div class="card-header">
+              <h3>Dados do Paciente & Sessão</h3>
+              <p>Todos os campos marcados com * são obrigatórios.</p>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group col-span-2">
+                <label for="nome">Nome Completo *</label>
+                <input type="text" id="nome" name="nome" placeholder="Ex.: Maria Clara Oliveira" required />
+              </div>
+
+              <div class="form-group">
+                <label for="nascimento">Data de Nascimento *</label>
+                <input type="date" id="nascimento" name="nascimento" required />
+                <small id="idadeCalculada" class="field-hint"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="telefone">Telefone / WhatsApp *</label>
+                <input type="tel" id="telefone" name="telefone" placeholder="(92) 99999-9999" maxlength="15" required />
+              </div>
+
+              <div class="form-group col-span-2">
+                <label for="endereco">Endereço Completo *</label>
+                <input type="text" id="endereco" name="endereco" placeholder="Rua, número, bairro e complemento" required />
+              </div>
+
+              <div class="form-group">
+                <label for="dataAtendimento">Data de Atendimento *</label>
+                <input type="date" id="dataAtendimento" name="dataAtendimento" required />
+                <small id="statusDataInfo" class="field-hint">Selecione uma data para ver os horários.</small>
+              </div>
+
+              <div class="form-group">
+                <label>Horário Disponível *</label>
+                <div id="slotsContainer" class="slots-grid">
+                  <p class="empty-slots">Escolha primeiro a data de atendimento acima.</p>
+                </div>
+                <input type="hidden" id="horarioSelecionado" name="horario" required />
+              </div>
+
+              <!-- Seleção de Protocolo & Cálculo Dinâmico de Sessões -->
+              <div class="form-group col-span-2">
+                <label for="selectServicoPaciente">Tipo de Atendimento *</label>
+                <select id="selectServicoPaciente" required></select>
+              </div>
+
+              <div id="boxSessoesPaciente" class="session-calc-box col-span-2 hidden">
+                <div class="session-calc-grid">
+                  <div class="form-group">
+                    <label for="qtdSessoesPaciente">Quantidade de Sessões *</label>
+                    <div class="qty-stepper">
+                      <button type="button" id="btnMenosSessaoPac" class="qty-btn" aria-label="Diminuir sessões">-</button>
+                      <input type="number" id="qtdSessoesPaciente" min="1" max="30" value="1" required />
+                      <button type="button" id="btnMaisSessaoPac" class="qty-btn" aria-label="Aumentar sessões">+</button>
+                    </div>
+                    <small id="infoDescontoPaciente" class="field-hint"></small>
+                  </div>
+
+                  <div class="price-display-card">
+                    <span>Investimento Estimado</span>
+                    <strong id="valorTotalPaciente">R$ 0,00</strong>
+                    <small id="detalheCalculoPaciente">R$ 0,00 por sessão</small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group col-span-2">
+                <label for="motivo">Observações / Queixa Clínica *</label>
+                <textarea id="motivo" name="motivo" rows="3" placeholder="Descreva alguma dor, tensão muscular ou observação importante..." required></textarea>
+              </div>
+            </div>
+
+            <div id="formAlert" class="alert hidden" role="alert"></div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">Confirmar Agendamento</button>
+            </div>
+          </form>
+
+          <!-- Painel Lateral de Resumo da Disponibilidade -->
+          <aside class="card info-card">
+            <div class="card-header">
+              <h3>Disponibilidade do Dia</h3>
+              <p id="resumoDiaTitulo">Selecione uma data no formulário</p>
+            </div>
+
+            <div class="legend">
+              <span><i class="dot free"></i> Livre</span>
+              <span><i class="dot busy"></i> Ocupado</span>
+            </div>
+
+            <div id="resumoSlotsLista" class="resumo-lista">
+              <p class="muted-text">Os horários livres e ocupados da data escolhida aparecerão aqui automaticamente.</p>
+            </div>
+
+            <div class="clinic-note">
+              <strong>Atendimento Personalizado</strong>
+              <p>Sessões com duração média de 50 minutos. Em caso de imprevistos, avise com antecedência para reagendamento.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== AMBIENTE 2: ÁREA DO GESTOR ==================== -->
+      <section id="viewGestor" class="view">
+        <!-- Tela de Bloqueio por PIN (caso entre pelo acesso direto do paciente) -->
+        <div id="gestorLoginBox" class="card login-card">
+          <span class="badge-gold">Acesso Restrito</span>
+          <h3>Painel Administrativo — Rebeca Mendes</h3>
+          <p>Informe a senha de acesso da gestão para visualizar pacientes e controlar a agenda.</p>
+          <form id="formLoginGestor" class="login-form">
+            <input type="password" id="pinGestor" placeholder="Digite a senha (padrão: 1234)" maxlength="12" required />
+            <button type="submit" class="btn-primary">Entrar no Painel</button>
+          </form>
+          <small id="loginErro" class="error-text hidden">Senha incorreta. Tente novamente (padrão: 1234).</small>
+        </div>
+
+        <!-- Dashboard do Gestor -->
+        <div id="gestorDashboard" class="hidden">
+          <div class="dashboard-header">
+            <div>
+              <span class="badge-gold">Gestão Clínica</span>
+              <h2>Controle de Agenda e Pacientes</h2>
+            </div>
+            <div class="dashboard-top-actions">
+              <button type="button" id="btnNovoManual" class="btn-primary">+ Novo Agendamento</button>
+              <button type="button" id="btnAbrirFinalizados" class="btn-outline">
+                Atendimentos Finalizados (<span id="badgeFinalizadosCount">0</span>)
+              </button>
+              <button type="button" id="btnAbrirTabelaValores" class="btn-outline">Tabela de Valores</button>
+              <button type="button" id="btnAbrirFinanceiro" class="btn-outline">Financeiro</button>
+            </div>
+          </div>
+
+          <!-- KPIs -->
+          <div class="kpi-grid">
+            <div class="card kpi-card">
+              <span>Atendimentos Hoje</span>
+              <strong id="kpiHoje">0</strong>
+            </div>
+            <div class="card kpi-card">
+              <span>Aguardando Atendimento</span>
+              <strong id="kpiFuturos">0</strong>
+            </div>
+            <div class="card kpi-card">
+              <span>Total de Sessões</span>
+              <strong id="kpiTotal">0</strong>
+            </div>
+            <div class="card kpi-card">
+              <span>Pacientes Únicos</span>
+              <strong id="kpiPacientes">0</strong>
+            </div>
+          </div>
+
+          <div class="grid-gestor">
+            <!-- Tabela de Pacientes Aguardando Atendimento -->
+            <div class="card table-card">
+              <div class="card-header" style="margin-bottom: 12px;">
+                <h3>Pacientes Aguardando Atendimento</h3>
+                <p>Gerencie o atendimento clínico, reagendamentos ou finalize a sessão.</p>
+              </div>
+
+              <div class="filters-bar-3">
+                <input type="text" id="filtroBusca" placeholder="Buscar por paciente ou telefone..." />
+                <input type="date" id="filtroData" />
+                <button type="button" id="btnLimparFiltros" class="btn-ghost">Limpar</button>
+              </div>
+
+              <div class="table-responsive">
+                <table class="agenda-table">
+                  <thead>
+                    <tr>
+                      <th>Data & Hora</th>
+                      <th>Paciente</th>
+                      <th>Contato / Endereço</th>
+                      <th>Atendimento & Valor</th>
+                      <th>Status</th>
+                      <th>Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tabelaAgendamentosBody">
+                    <!-- Preenchido via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Configuração de Horários e Bloqueios -->
+            <aside class="card config-card">
+              <div class="card-header">
+                <h3>Configurar Agenda</h3>
+                <p>Horários padrão de atendimento da clínica</p>
+              </div>
+
+              <div id="configHorariosList" class="config-horarios"></div>
+
+              <hr class="divider" />
+
+              <div class="card-header">
+                <h3>Bloquear Data (Folga / Feriado)</h3>
+              </div>
+              <div class="block-date-form">
+                <input type="date" id="inputBloquearData" />
+                <button type="button" id="btnBloquearData" class="btn-secondary">Bloquear</button>
+              </div>
+              <ul id="listaDatasBloqueadas" class="blocked-list"></ul>
+            </aside>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL 1: FICHA DE CADASTRO / PDF & IMPRESSÃO ==================== -->
+  <div id="modalConfirmacao" class="modal-backdrop pdf-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="pdf-viewer-shell">
+      <!-- Barra superior de ações (oculta na impressão) -->
+      <div class="pdf-toolbar no-print">
+        <div class="pdf-toolbar-title">
+          <span class="pdf-badge">FICHA PDF</span>
+          <strong>Ficha de Cadastro e Agendamento do Paciente</strong>
+        </div>
+        <div class="pdf-toolbar-actions">
+          <button type="button" id="btnImprimirFicha" class="btn-primary">
+            Imprimir / Salvar PDF
+          </button>
+          <button type="button" id="btnCopiarComprovante" class="btn-outline">
+            Copiar Dados
+          </button>
+          <a id="btnWhatsAppClinica" href="#" target="_blank" rel="noopener" class="btn-outline">
+            Enviar no WhatsApp
+          </a>
+          <button type="button" id="btnFecharModal" class="btn-ghost">
+            Fechar
+          </button>
+        </div>
+      </div>
+
+      <!-- Folha A4 Oficial Imprimível -->
+      <div class="pdf-scroll-area">
+        <article id="fichaPacientePrintArea" class="pdf-sheet">
+          <header class="pdf-sheet-header">
+            <div class="pdf-sheet-brand">
+              <img src="assets/img/logo.jpg" alt="Logo Rebeca Mendes" class="pdf-sheet-logo" />
+              <div>
+                <h2>REBECA MENDES</h2>
+                <span>MASSOTERAPIA & BEM-ESTAR</span>
+              </div>
+            </div>
+            <div class="pdf-sheet-protocol">
+              <small>PROTOCOLO DE CADASTRO</small>
+              <strong id="pdfProtocolo">RM-000000</strong>
+              <span id="pdfDataEmissao">Emitido em: --/--/----</span>
+            </div>
+          </header>
+
+          <div class="pdf-doc-title">
+            <h3>FICHA DE CADASTRO E AGENDAMENTO DE PACIENTE</h3>
+          </div>
+
+          <section class="pdf-section">
+            <h4>1. Identificação do Paciente</h4>
+            <div class="pdf-fields-grid">
+              <div class="pdf-field col-span-2">
+                <label>Nome Completo</label>
+                <p id="pdfNome">—</p>
+              </div>
+              <div class="pdf-field">
+                <label>Data de Nascimento / Idade</label>
+                <p id="pdfNascimentoIdade">—</p>
+              </div>
+              <div class="pdf-field">
+                <label>Telefone / WhatsApp</label>
+                <p id="pdfTelefone">—</p>
+              </div>
+              <div class="pdf-field col-span-2">
+                <label>Endereço Completo</label>
+                <p id="pdfEndereco">—</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="pdf-section">
+            <h4>2. Dados do Atendimento & Sessão</h4>
+            <div class="pdf-fields-grid">
+              <div class="pdf-field">
+                <label>Data Agendada</label>
+                <p id="pdfDataAtendimento">—</p>
+              </div>
+              <div class="pdf-field">
+                <label>Horário Reservado</label>
+                <p id="pdfHorario">—</p>
+              </div>
+              <div class="pdf-field">
+                <label>Protocolo / Tipo de Atendimento</label>
+                <p id="pdfServico">—</p>
+              </div>
+              <div class="pdf-field">
+                <label>Quantidade de Sessões</label>
+                <p id="pdfQtdSessoes">—</p>
+              </div>
+              <div class="pdf-field">
+                <label>Valor Unitário por Sessão</label>
+                <p id="pdfValorUnitario">—</p>
+              </div>
+              <div class="pdf-field highlight-field">
+                <label>Investimento Total Estimado</label>
+                <p id="pdfValorTotal">—</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="pdf-section">
+            <h4>3. Observações e Queixa Clínica Inicial</h4>
+            <div class="pdf-notes-box">
+              <p id="pdfMotivo">—</p>
+            </div>
+          </section>
+
+          <section class="pdf-section">
+            <h4>4. Termo de Ciência e Assinatura</h4>
+            <p class="pdf-declaration">
+              Declaro que as informações cadastrais acima são verdadeiras e estou ciente de que a sessão tem duração média de 50 minutos, devendo comunicar eventual necessidade de reagendamento com antecedência.
+            </p>
+            <div class="pdf-signatures">
+              <div class="sig-line">
+                <span>Assinatura do(a) Paciente</span>
+              </div>
+              <div class="sig-line">
+                <span>Rebeca Mendes — Massoterapia</span>
+              </div>
+            </div>
+          </section>
+
+          <footer class="pdf-sheet-footer">
+            <span>Documento gerado eletronicamente pelo Sistema Rebeca Mendes Massoterapia</span>
+          </footer>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: NOVO AGENDAMENTO MANUAL (GESTOR) ==================== -->
+  <div id="modalEdicao" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <h3 id="modalEdicaoTitulo" style="margin-bottom: 14px; font-family: 'Cormorant Garamond', serif; font-size: 1.65rem; color: var(--emerald-900);">Novo Agendamento Manual</h3>
+      <form id="formEdicaoGestor" class="form-grid">
+        <input type="hidden" id="editId" />
+        <div class="form-group col-span-2">
+          <label for="editNome">Nome Completo *</label>
+          <input type="text" id="editNome" required />
+        </div>
+        <div class="form-group">
+          <label for="editNascimento">Data de Nascimento *</label>
+          <input type="date" id="editNascimento" required />
+        </div>
+        <div class="form-group">
+          <label for="editTelefone">Telefone *</label>
+          <input type="tel" id="editTelefone" maxlength="15" required />
+        </div>
+        <div class="form-group col-span-2">
+          <label for="editEndereco">Endereço *</label>
+          <input type="text" id="editEndereco" required />
+        </div>
+        <div class="form-group">
+          <label for="editData">Data *</label>
+          <input type="date" id="editData" required />
+        </div>
+        <div class="form-group">
+          <label for="editHorario">Horário *</label>
+          <select id="editHorario" required></select>
+        </div>
+
+        <div class="form-group col-span-2">
+          <label for="editServico">Tipo de Atendimento *</label>
+          <select id="editServico" required></select>
+        </div>
+
+        <div id="boxSessoesGestor" class="session-calc-box col-span-2">
+          <div class="session-calc-grid">
+            <div class="form-group">
+              <label for="editQtdSessoes">Quantidade de Sessões *</label>
+              <div class="qty-stepper">
+                <button type="button" id="btnMenosSessaoGestor" class="qty-btn">-</button>
+                <input type="number" id="editQtdSessoes" min="1" max="30" value="1" required />
+                <button type="button" id="btnMaisSessaoGestor" class="qty-btn">+</button>
+              </div>
+              <small id="infoDescontoGestor" class="field-hint"></small>
+            </div>
+
+            <div class="price-display-card">
+              <span>Valor Total do Atendimento</span>
+              <strong id="valorTotalGestor">R$ 0,00</strong>
+              <small id="detalheCalculoGestor">R$ 0,00 por sessão</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group col-span-2">
+          <label for="editMotivo">Observações / Queixa *</label>
+          <input type="text" id="editMotivo" required />
+        </div>
+
+        <div class="modal-actions col-span-2">
+          <button type="button" id="btnCancelarEdicao" class="btn-ghost">Cancelar</button>
+          <button type="submit" class="btn-primary">Salvar Agendamento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: AMBIENTE DE ATENDIMENTO CLÍNICO ==================== -->
+  <div id="modalAtendimentoClinico" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-top-bar">
+        <div>
+          <span class="badge-gold">Ficha de Atendimento</span>
+          <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; color: var(--emerald-900);">Atendimento ao Paciente</h3>
+        </div>
+        <button type="button" id="btnFecharAtendimentoClinico" class="btn-ghost">Fechar</button>
+      </div>
+
+      <div id="clinicoPacienteResumo" class="clinic-patient-banner"></div>
+
+      <form id="formAtendimentoClinico" class="form-grid" style="margin-top: 16px;">
+        <input type="hidden" id="clinicoAgendamentoId" />
+
+        <div class="form-group col-span-2">
+          <label for="clinicoDescricao">Descrição do Atendimento Realizado *</label>
+          <textarea
+            id="clinicoDescricao"
+            rows="4"
+            placeholder="Descreva as técnicas aplicadas, regiões trabalhadas, pontos de tensão encontrados e evolução durante a sessão..."
+            required
+          ></textarea>
+        </div>
+
+        <div class="form-group col-span-2">
+          <label for="clinicoProcedimentos">Procedimentos e Orientações que o Paciente Deverá Seguir *</label>
+          <textarea
+            id="clinicoProcedimentos"
+            rows="4"
+            placeholder="Ex.: Ingerir bastante água nas próximas 24h, aplicar compressa morna na região cervical, alongamentos recomendados, retorno em 7 dias..."
+            required
+          ></textarea>
+        </div>
+
+        <div class="modal-actions col-span-2" style="justify-content: flex-end;">
+          <button type="button" id="btnSalvarFichaApenas" class="btn-outline">Salvar Prontuário</button>
+          <button type="submit" class="btn-primary">Salvar e Concluir Atendimento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: REAGENDAMENTO (DATAS E HORÁRIOS LIVRES) ==================== -->
+  <div id="modalReagendamento" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-top-bar">
+        <div>
+          <span class="badge-gold">Alterar Data & Hora</span>
+          <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; color: var(--emerald-900);">Reagendamento de Sessão</h3>
+        </div>
+        <button type="button" id="btnFecharReagendamento" class="btn-ghost">Fechar</button>
+      </div>
+
+      <div id="reagendamentoResumoAtual" class="clinic-patient-banner"></div>
+
+      <input type="hidden" id="reagendamentoId" />
+      <input type="hidden" id="reagendamentoDataSelecionada" />
+      <input type="hidden" id="reagendamentoHoraSelecionada" />
+
+      <div style="margin-top: 16px;">
+        <label style="font-size: 0.86rem; font-weight: 700; color: var(--emerald-900); display: block; margin-bottom: 8px;">
+          1. Datas Disponíveis na Agenda (próximos 21 dias)
+        </label>
+        <div id="reagendamentoDatasGrid" class="reag-dates-grid"></div>
+      </div>
+
+      <div style="margin-top: 16px;">
+        <label style="font-size: 0.86rem; font-weight: 700; color: var(--emerald-900); display: block; margin-bottom: 8px;">
+          2. Horários Disponíveis na Data Escolhida
+        </label>
+        <div id="reagendamentoHorariosGrid" class="slots-grid">
+          <p class="empty-slots">Selecione uma data disponível acima.</p>
+        </div>
+      </div>
+
+      <div id="reagendamentoErro" class="alert error hidden" style="margin-top: 12px;">
+        Selecione uma data e um horário disponível para confirmar o reagendamento.
+      </div>
+
+      <div class="modal-actions" style="justify-content: flex-end; margin-top: 18px;">
+        <button type="button" id="btnCancelarReagendamento" class="btn-ghost">Cancelar</button>
+        <button type="button" id="btnConfirmarReagendamento" class="btn-primary">Confirmar Reagendamento</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: ATENDIMENTOS FINALIZADOS ==================== -->
+  <div id="modalFinalizados" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-card modal-xl">
+      <div class="modal-top-bar">
+        <div>
+          <span class="badge-gold">Histórico Clínico</span>
+          <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; color: var(--emerald-900);">Atendimentos Finalizados</h3>
+        </div>
+        <button type="button" id="btnFecharFinalizados" class="btn-ghost">Fechar</button>
+      </div>
+
+      <div class="filters-bar-3" style="grid-template-columns: 2fr 1fr auto;">
+        <input type="text" id="filtroFinBusca" placeholder="Buscar paciente finalizado por nome ou telefone..." />
+        <input type="date" id="filtroFinData" />
+        <button type="button" id="btnLimparFinBusca" class="btn-ghost">Limpar</button>
+      </div>
+
+      <div id="listaFinalizadosContainer" class="finalizados-list"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 6: TABELA DE VALORES & VARIÁVEIS ==================== -->
+  <div id="modalTabelaValores" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-card modal-xl">
+      <div class="modal-top-bar">
+        <div>
+          <span class="badge-gold">Precificação</span>
+          <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; color: var(--emerald-900);">Tabela de Valores & Variáveis</h3>
+        </div>
+        <button type="button" id="btnFecharTabelaValores" class="btn-ghost">Fechar</button>
+      </div>
+
+      <form id="formNovoServico" class="service-form-grid">
+        <input type="hidden" id="servicoEditId" />
+        <div class="form-group">
+          <label for="servicoNome">Nome do Atendimento *</label>
+          <input type="text" id="servicoNome" placeholder="Ex.: Massagem Relaxante" required />
+        </div>
+        <div class="form-group">
+          <label for="servicoValor">Valor por Sessão (R$) *</label>
+          <input type="number" id="servicoValor" step="0.01" min="0" placeholder="180.00" required />
+        </div>
+        <div class="form-group">
+          <label for="servicoMinPacote">Mín. Sessões p/ Desconto</label>
+          <input type="number" id="servicoMinPacote" min="2" max="30" placeholder="Ex.: 4 (opcional)" />
+        </div>
+        <div class="form-group">
+          <label for="servicoDescontoPct">Desconto Pacote (%)</label>
+          <input type="number" id="servicoDescontoPct" step="0.5" min="0" max="90" placeholder="Ex.: 10 (opcional)" />
+        </div>
+        <div class="form-group service-form-btn">
+          <button type="submit" id="btnSalvarServico" class="btn-primary">Salvar Serviço</button>
+        </div>
+      </form>
+
+      <div class="table-responsive" style="margin-top: 18px;">
+        <table class="agenda-table">
+          <thead>
+            <tr>
+              <th>Protocolo / Atendimento</th>
+              <th>Valor por Sessão</th>
+              <th>Regra Variável (Pacote)</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaServicosBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 7: DASHBOARD FINANCEIRO ==================== -->
+  <div id="modalFinanceiro" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-card modal-xl">
+      <div class="modal-top-bar">
+        <div>
+          <span class="badge-gold">Relatório Gerencial</span>
+          <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; color: var(--emerald-900);">Dashboard Financeiro</h3>
+        </div>
+        <button type="button" id="btnFecharFinanceiro" class="btn-ghost">Fechar</button>
+      </div>
+
+      <div class="fin-filters">
+        <div class="form-group">
+          <label for="finFiltroMes">Filtrar por Mês</label>
+          <input type="month" id="finFiltroMes" />
+        </div>
+        <div class="form-group">
+          <label for="finFiltroStatus">Status Financeiro</label>
+          <select id="finFiltroStatus">
+            <option value="ativos">Ativos (Finalizados + Agendados)</option>
+            <option value="Concluído">Somente Finalizados (Realizado)</option>
+            <option value="Agendado">Somente Agendados (Previsto)</option>
+            <option value="todos">Todos os Registros</option>
+          </select>
+        </div>
+        <button type="button" id="btnLimparFinFiltros" class="btn-ghost" style="align-self: end;">Todos os Períodos</button>
+      </div>
+
+      <div class="kpi-grid" style="margin-top: 16px;">
+        <div class="card kpi-card fin-kpi">
+          <span>Receita Realizada (Finalizados)</span>
+          <strong id="finRealizado" style="color: var(--success);">R$ 0,00</strong>
+        </div>
+        <div class="card kpi-card fin-kpi">
+          <span>Receita Prevista (Agendados)</span>
+          <strong id="finPrevisto" style="color: var(--gold-600);">R$ 0,00</strong>
+        </div>
+        <div class="card kpi-card fin-kpi">
+          <span>Faturamento Total Ativo</span>
+          <strong id="finTotalGeral">R$ 0,00</strong>
+        </div>
+        <div class="card kpi-card fin-kpi">
+          <span>Ticket Médio / Sessões</span>
+          <strong id="finTicketMedio">R$ 0,00</strong>
+        </div>
+      </div>
+
+      <div class="table-responsive" style="max-height: 340px; overflow-y: auto;">
+        <table class="agenda-table">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Paciente</th>
+              <th>Atendimento</th>
+              <th>Sessões</th>
+              <th>Valor Unit.</th>
+              <th>Valor Total</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaFinanceiroBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de Notificação -->
+  <div id="toastBanner" class="toast-banner hidden no-print" role="status"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
